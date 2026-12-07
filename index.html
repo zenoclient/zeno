@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudDrop // Hub Chia Sẻ Tệp Tin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #090d16; color: #e2e8f0; }
+        .glass {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .drop-active {
+            border-color: #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.08) !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-white">CloudDrop <span class="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20 ml-1">HUB (GitHub Pages)</span></span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div id="userProfileArea" class="hidden items-center gap-3">
+                    <span class="text-xs text-slate-300">Xin chào, <strong id="currentUsername" class="text-sky-400">User</strong></span>
+                    <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition">Đăng xuất</button>
+                </div>
+                <div id="authButtonsArea" class="flex items-center gap-2">
+                    <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Đăng nhập</button>
+                    <button onclick="openAuthModal('register')" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-semibold text-white transition shadow-lg shadow-sky-500/20">Đăng ký</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex-grow space-y-8">
+
+        <!-- 1. LANDING PAGE / WELCOME SCREEN (Chưa đăng nhập) -->
+        <section id="landingSection" class="glass rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden space-y-6">
+            <div class="absolute -right-20 -top-20 w-72 h-72 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-20 -bottom-20 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 text-sky-400 text-xs font-medium border border-sky-500/20">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                Chạy trực tiếp trên GitHub Pages (Browser Storage Mode)
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white max-w-2xl mx-auto leading-tight">
+                Xin Chào Mừng Đến Với <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">CloudDrop Hub</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+                Nền tảng chia sẻ tệp tin trực tuyến lưu trữ trực tiếp trên trình duyệt của bạn. Vui lòng đăng ký hoặc đăng nhập tài khoản để mở khóa kho tệp và tính năng tải xuống.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4 pt-2">
+                <button onclick="openAuthModal('register')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-semibold text-sm shadow-xl shadow-sky-500/25 hover:opacity-95 transition">
+                    📝 Đăng Ký Tài Khoản Ngay
+                </button>
+                <button onclick="openAuthModal('login')" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition">
+                    🔑 Đã Có Tài Khoản? Đăng Nhập
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. MAIN DASHBOARD MENU (Đã đăng nhập) -->
+        <section id="mainDashboard" class="hidden space-y-6">
+            <div class="glass rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <span>📂 Menu Chính & Kho Tệp Tin</span>
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Đã xác thực thành công. Bạn có thể tải lên và quản lý tệp trên trình duyệt.</p>
+                </div>
+                <button onclick="document.getElementById('fileInput').click()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Tải Lên Tệp Mới
+                </button>
+            </div>
+
+            <!-- Upload Dropzone -->
+            <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="glass rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-500/70 transition-all p-8 text-center cursor-pointer group">
+                <input type="file" id="fileInput" multiple class="hidden" onchange="handleFiles(this.files)">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-slate-800/80 group-hover:bg-sky-500/20 flex items-center justify-center mb-3 transition">
+                    <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                </div>
+                <h3 class="text-sm font-semibold text-white">Kéo thả tệp vào đây hoặc bấm để chọn tệp tải lên</h3>
+                <p class="text-xs text-slate-400 mt-1">Lưu trữ an toàn vào bộ nhớ IndexedDB của trình duyệt</p>
+
+                <!-- Progress Bar -->
+                <div id="uploadProgressWrap" class="hidden max-w-md mx-auto mt-4">
+                    <div class="flex justify-between text-xs text-slate-400 mb-1">
+                        <span>Đang lưu tệp...</span>
+                        <span id="uploadPercent" class="font-mono text-sky-400">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                        <div id="uploadBar" class="bg-gradient-to-r from-sky-500 to-indigo-500 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & File Table Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <h3 class="text-sm font-semibold text-white">Danh sách tệp trong kho</h3>
+                    <span id="totalCount" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">0 tệp</span>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="searchInput" oninput="renderFiles()" placeholder="Tìm kiếm tệp..." class="w-full bg-slate-900/90 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+
+            <!-- File List Table -->
+            <div class="glass rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-900/40">
+                                <th class="py-3.5 px-5">Tên tệp</th>
+                                <th class="py-3.5 px-4">Dung lượng</th>
+                                <th class="py-3.5 px-4">Người tải lên</th>
+                                <th class="py-3.5 px-4">Ngày tải lên</th>
+                                <th class="py-3.5 px-4 text-center">Lượt tải</th>
+                                <th class="py-3.5 px-5 text-right">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fileTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="py-12 text-center text-xs text-slate-500">Chưa có tệp nào trong kho.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 py-4 text-center text-xs text-slate-500">
+        CloudDrop Hub • GitHub Pages Static Version
+    </footer>
+
+    <!-- MODAL: Đăng Nhập / Đăng Ký -->
+    <div id="authModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="glass rounded-3xl max-w-md w-full p-8 space-y-6 relative">
+            <button onclick="closeAuthModal()" class="absolute right-5 top-5 text-slate-400 hover:text-white">✕</button>
+            <div class="text-center">
+                <h3 id="modalTitle" class="text-xl font-bold text-white">Đăng Nhập Hệ Thống</h3>
+                <p id="modalDesc" class="text-xs text-slate-400 mt-1">Nhập thông tin tài khoản của bạn để tiếp tục.</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Tên tài khoản</label>
+                    <input type="text" id="authUsername" placeholder="Nhập username..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Mật khẩu</label>
+                    <input type="password" id="authPassword" placeholder="Nhập password..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <button onclick="submitAuth()" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm transition shadow-lg shadow-sky-500/20">Đăng Nhập</button>
+            </div>
+            <div class="text-center text-xs text-slate-400">
+                <span id="authSwitchText">Chưa có tài khoản?</span> 
+                <button onclick="switchAuthMode()" id="authSwitchBtn" class="text-sky-400 font-semibold hover:underline ml-1">Đăng ký ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('cloud_user')) || null;
+        let authMode = 'login';
+        let allFiles = [];
+        let localDb = null;
+
+        // Khởi tạo IndexedDB lưu file trên trình duyệt
+        function initIndexedDB() {
+            return new Promise((resolve) => {
+                const req = indexedDB.open('CloudDropPagesDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('files')) {
+                        db.createObjectStore('files', { keyPath: 'id' });
+                    }
+                    if (!db.objectStoreNames.contains('users')) {
+                        db.createObjectStore('users', { keyPath: 'username' });
+                    }
+                };
+                req.onsuccess = (e) => {
+                    localDb = e.target.result;
+                    resolve();
+                };
+            });
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function updateAuthStateUI() {
+            const landing = document.getElementById('landingSection');
+            const dashboard = document.getElementById('mainDashboard');
+            const profileArea = document.getElementById('userProfileArea');
+            const authArea = document.getElementById('authButtonsArea');
+
+            if (currentUser) {
+                landing.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                profileArea.classList.remove('hidden');
+                profileArea.classList.add('flex');
+                authArea.classList.add('hidden');
+                document.getElementById('currentUsername').innerText = currentUser.username;
+                if (!localDb) await initIndexedDB();
+                loadFiles();
+            } else {
+                landing.classList.remove('hidden');
+                dashboard.classList.add('hidden');
+                profileArea.classList.add('hidden');
+                profileArea.classList.remove('flex');
+                authArea.classList.remove('hidden');
+            }
+        }
+
+        function goHome() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function logout() {
+            localStorage.removeItem('cloud_user');
+            currentUser = null;
+            updateAuthStateUI();
+            showToast('👋 Đã đăng xuất tài khoản.');
+        }
+
+        function openAuthModal(mode) {
+            authMode = mode;
+            const modal = document.getElementById('authModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDesc');
+            const btn = document.getElementById('authSubmitBtn');
+            const switchTxt = document.getElementById('authSwitchText');
+            const switchBtn = document.getElementById('authSwitchBtn');
+
+            if (mode === 'login') {
+                title.innerText = 'Đăng Nhập Hệ Thống';
+                desc.innerText = 'Nhập thông tin tài khoản của bạn để vào kho tệp.';
+                btn.innerText = 'Đăng Nhập';
+                switchTxt.innerText = 'Chưa có tài khoản?';
+                switchBtn.innerText = 'Đăng ký ngay';
+            } else {
+                title.innerText = 'Đăng Ký Tài Khoản';
+                desc.innerText = 'Tạo tài khoản mới để mở khóa menu tải lên và tải xuống.';
+                btn.innerText = 'Đăng Ký';
+                switchTxt.innerText = 'Đã có tài khoản?';
+                switchBtn.innerText = 'Đăng nhập ngay';
+            }
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            openAuthModal(authMode);
+        }
+
+        async function submitAuth() {
+            const username = document.getElementById('authUsername').value.trim();
+            const password = document.getElementById('authPassword').value.trim();
+
+            if (!username || !password) {
+                showToast('⚠️ Vui lòng nhập đầy đủ thông tin!');
+                return;
+            }
+
+            if (!localDb) await initIndexedDB();
+            const tx = localDb.transaction('users', 'readwrite');
+            const store = tx.objectStore('users');
+
+            if (authMode === 'register') {
+                store.get(username).onsuccess = (e) => {
+                    if (e.target.result) {
+                        showToast('❌ Tên tài khoản này đã tồn tại!');
+                    } else {
+                        store.add({ username, password, createdAt: new Date().toISOString() });
+                        currentUser = { username };
+                        localStorage.setItem('cloud_user', JSON.stringify(currentUser));
+                        closeAuthModal();
+                        updateAuthStateUI();
+                        showToast('🎉 Đăng ký tài khoản thành công!');
+                    }
+                };
+            } else {
+                store.get(username).onsuccess = (e) => {
+                    const user = e.target.result;
+                    if (user && user.password === password) {
+                        currentUser = { username };
+                        localStorage.setItem('cloud_user', JSON.stringify(currentUser));
+                        closeAuthModal();
+                        updateAuthStateUI();
+                        showToast('✅ Đăng nhập thành công!');
+                    } else {
+                        showToast('❌ Sai tên đăng nhập hoặc mật khẩu!');
+                    }
+                };
+            }
+        }
+
+        function loadFiles() {
+            const tx = localDb.transaction('files', 'readonly');
+            const store = tx.objectStore('files');
+            const req = store.getAll();
+            req.onsuccess = () => {
+                allFiles = req.result.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                renderFiles();
+            };
+        }
+
+        function renderFiles() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allFiles.filter(f => f.name.toLowerCase().includes(query));
+            document.getElementById('totalCount').innerText = `${filtered.length} tệp`;
+
+            const tbody = document.getElementById('fileTableBody');
+            const empty = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(f => {
+                const dateStr = new Date(f.uploadedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+                return `
+                <tr class="hover:bg-slate-800/30 transition">
+                    <td class="py-3.5 px-5 font-medium text-white max-w-xs truncate" title="${f.name}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-sky-500/15 text-sky-400 border border-sky-500/20 uppercase">
+                                ${f.name.split('.').pop().slice(0, 5)}
+                            </span>
+                            <span class="truncate">${f.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 font-mono text-xs text-slate-400">${formatBytes(f.size)}</td>
+                    <td class="py-3.5 px-4 text-xs text-sky-300 font-mono">${f.uploader || 'Ẩn danh'}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-400">${dateStr}</td>
+                    <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-300">${f.downloads || 0}</td>
+                    <td class="py-3.5 px-5 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="downloadFile('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-xs text-sky-400 border border-sky-500/20 transition">⬇️ Tải Về</button>
+                        <button onclick="deleteFile('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-400 transition" title="Xóa tệp">🗑️</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function handleFiles(fileList) {
+            if (!fileList || fileList.length === 0) return;
+            if (!currentUser) {
+                showToast('⚠️ Vui lòng đăng nhập để tải lên tệp!');
+                openAuthModal('login');
+                return;
+            }
+
+            const wrap = document.getElementById('uploadProgressWrap');
+            const bar = document.getElementById('uploadBar');
+            const pct = document.getElementById('uploadPercent');
+            wrap.classList.remove('hidden');
+            bar.style.width = '0%';
+            pct.innerText = '0%';
+
+            let done = 0;
+            Array.from(fileList).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const id = Math.random().toString(36).substring(2, 10);
+                    const tx = localDb.transaction('files', 'readwrite');
+                    tx.objectStore('files').put({
+                        id,
+                        name: file.name,
+                        size: file.size,
+                        mime: file.type,
+                        data: reader.result,
+                        uploader: currentUser.username,
+                        uploadedAt: new Date().toISOString(),
+                        downloads: 0
+                    });
+                    tx.oncomplete = () => {
+                        done++;
+                        const percent = Math.round((done / fileList.length) * 100);
+                        bar.style.width = percent + '%';
+                        pct.innerText = percent + '%';
+                        if (done === fileList.length) {
+                            setTimeout(() => wrap.classList.add('hidden'), 400);
+                            showToast('✅ Đã lưu tệp vào trình duyệt!');
+                            loadFiles();
+                        }
+                    };
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function downloadFile(id) {
+            const tx = localDb.transaction('files', 'readwrite');
+            const store = tx.objectStore('files');
+            const req = store.get(id);
+            req.onsuccess = () => {
+                const f = req.result;
+                if (!f) return;
+                f.downloads = (f.downloads || 0) + 1;
+                store.put(f);
+                const blob = new Blob([f.data], { type: f.mime || 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = f.name;
+                a.click();
+                URL.revokeObjectURL(url);
+                loadFiles();
+            };
+        }
+
+        function deleteFile(id) {
+            if (!confirm('Bạn có chắc muốn xóa tệp này?')) return;
+            const tx = localDb.transaction('files', 'readwrite');
+            tx.objectStore('files').delete(id);
+            tx.oncomplete = () => {
+                showToast('🗑️ Đã xóa tệp.');
+                loadFiles();
+            };
+        }
+
+        // Khởi động ứng dụng
+        initIndexedDB().then(() => updateAuthStateUI());
+    </script>
+</body>
+</html>
