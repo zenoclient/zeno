@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zeno Spam Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0A0A0F;
+    --bg2:       #111120;
+    --card:      #13131F;
+    --border:    #252540;
+    --purple:    #7B2FFF;
+    --purple-dim:#4A1E99;
+    --cyan:      #00FFD1;
+    --cyan-dim:  #00B894;
+    --text:      #E8E8FF;
+    --muted:     #6B6B9A;
+    --danger:    #FF4D6D;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1rem 0;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .logo span { color: var(--purple); }
+  nav ul {
+    list-style: none;
+    display: flex; gap: 2rem;
+  }
+  nav ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--cyan); }
+  .nav-cta {
+    background: var(--purple);
+    color: #fff !important;
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: #9B4FFF !important; color: #fff !important; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Background glow blobs */
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(123,47,255,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,255,209,0.08) 0%, transparent 70%);
+    bottom: 0; left: 10%;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(123,47,255,0.12);
+    border: 1px solid rgba(123,47,255,0.35);
+    color: var(--purple);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+  h1 .accent-purple { color: var(--purple); }
+  h1 .accent-cyan   { color: var(--cyan); }
+
+  .hero-desc {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;
+    margin-bottom: 3.5rem;
+  }
+
+  .btn-primary {
+    background: var(--purple);
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    padding: 0.75rem 1.75rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 20px rgba(123,47,255,0.4);
+  }
+  .btn-primary:hover {
+    background: #9B4FFF;
+    box-shadow: 0 0 32px rgba(123,47,255,0.6);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+  /* Terminal */
+  .terminal {
+    background: #0D0D18;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    max-width: 540px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.6);
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    background: #111125;
+    border-bottom: 1px solid var(--border);
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dot.r { background: #FF5F57; }
+  .term-dot.y { background: #FEBC2E; }
+  .term-dot.g { background: #28C840; }
+  .term-title {
+    margin-left: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .term-body {
+    padding: 1.25rem 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8125rem;
+    line-height: 1.8;
+  }
+  .term-line { display: flex; gap: 0.5rem; }
+  .term-prompt { color: var(--purple); }
+  .term-cmd    { color: var(--text); }
+  .term-out    { color: var(--cyan); padding-left: 1.1rem; }
+  .term-warn   { color: #FEBC2E; padding-left: 1.1rem; }
+  .term-ok     { color: #28C840; padding-left: 1.1rem; }
+
+  .cursor {
+    display: inline-block;
+    width: 7px; height: 1em;
+    background: var(--cyan);
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ─── STATS ─── */
+  .stats {
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .stats-row {
+    display: flex;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    flex: 1;
+    min-width: 160px;
+    padding: 0.5rem 2rem;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .stat-num .unit { color: var(--purple); font-size: 1.4rem; }
+  .stat-label {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  /* ─── FEATURES ─── */
+  .features { padding: 6rem 0; }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+  .section-sub {
+    color: var(--muted);
+    max-width: 480px;
+    margin-bottom: 3.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .feat-card {
+    background: var(--card);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+  .feat-card:hover { background: #161628; }
+  .feat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .feat-card:hover::before { opacity: 1; }
+
+  .feat-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .feat-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+  .feat-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+
+  /* ─── HOW IT WORKS ─── */
+  .how { padding: 6rem 0; background: var(--bg2); }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+    counter-reset: step;
+  }
+
+  .step {
+    position: relative;
+    padding-left: 1.5rem;
+    border-left: 2px solid var(--border);
+  }
+  .step::before {
+    content: counter(step, decimal-leading-zero);
+    counter-increment: step;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--purple);
+    display: block;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+  .step-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .step-desc { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+
+  /* ─── PLATFORMS ─── */
+  .platforms { padding: 5rem 0; }
+  .plat-grid {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem;
+  }
+  .plat-tag {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8125rem;
+    padding: 0.5rem 1rem;
+    border-radius: 3px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .plat-tag:hover { border-color: var(--purple); color: var(--text); }
+  .plat-tag.active { border-color: var(--cyan); color: var(--cyan); }
+
+  /* ─── WARNING ─── */
+  .warning-bar {
+    background: rgba(255,77,109,0.08);
+    border-top: 1px solid rgba(255,77,109,0.2);
+    border-bottom: 1px solid rgba(255,77,109,0.2);
+    padding: 1rem 0;
+  }
+  .warning-bar .inner {
+    display: flex; gap: 0.75rem; align-items: flex-start;
+  }
+  .warn-icon { color: var(--danger); font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+  .warn-text { font-size: 0.8125rem; color: var(--muted); line-height: 1.6; }
+  .warn-text strong { color: var(--danger); }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    padding: 7rem 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(123,47,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+    position: relative;
+    color: var(--text);
+  }
+  .cta-section p {
+    color: var(--muted);
+    max-width: 420px;
+    margin: 0 auto 2.5rem;
+    font-size: 0.9375rem;
+  }
+  .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+  }
+  footer .inner {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .foot-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .foot-logo span { color: var(--purple); }
+  footer p { font-size: 0.8125rem; color: var(--muted); }
+  footer nav ul { gap: 1.5rem; }
+  footer nav ul a { font-size: 0.8125rem; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav ul { display: none; }
+    .hero { padding-top: 100px; min-height: auto; padding-bottom: 4rem; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .stat-item:last-child { border-bottom: none; }
+    footer .inner { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor, .badge-dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <div class="logo">Zeno<span>Bot</span></div>
+    <ul>
+      <li><a href="#features">Tính năng</a></li>
+      <li><a href="#how">Cách dùng</a></li>
+      <li><a href="#platforms">Nền tảng</a></li>
+      <li><a href="#download" class="nav-cta">Tải xuống</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow2"></div>
+  <div class="wrap">
+    <div style="display:flex; gap:5rem; align-items:center; flex-wrap:wrap;">
+      <div class="hero-content">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          v3.2.1 — ACTIVE BUILD
+        </div>
+        <h1>
+          Spam nhanh hơn.<br>
+          <span class="accent-purple">Thông minh</span> hơn.<br>
+          <span class="accent-cyan">Zeno</span> Bot.
+        </h1>
+        <p class="hero-desc">
+          Công cụ tự động gửi tin nhắn tốc độ cao với bypass captcha, đa luồng và hỗ trợ đa nền tảng.
+          Cấu hình đơn giản, chạy ngay, không cần cài đặt phức tạp.
+        </p>
+        <div class="hero-actions">
+          <a href="#download" class="btn-primary">Tải về miễn phí</a>
+          <a href="#features" class="btn-ghost">Xem tính năng</a>
+        </div>
+      </div>
+
+      <!-- Terminal -->
+      <div class="terminal" style="flex:0 0 auto;">
+        <div class="term-bar">
+          <span class="term-dot r"></span>
+          <span class="term-dot y"></span>
+          <span class="term-dot g"></span>
+          <span class="term-title">zeno_bot — bash</span>
+        </div>
+        <div class="term-body">
+          <div class="term-line">
+            <span class="term-prompt">$</span>
+            <span class="term-cmd">python zeno.py --target discord --threads 50</span>
+          </div>
+          <div class="term-out">[ OK ] Loaded 50 accounts</div>
+          <div class="term-out">[ OK ] Proxy rotation: enabled</div>
+          <div class="term-out">[ OK ] Captcha bypass: active</div>
+          <div class="term-line" style="margin-top:0.5rem;">
+            <span class="term-prompt">$</span>
+            <span class="term-cmd">Starting spam session...</span>
+          </div>
+          <div class="term-ok">✓ 1,247 messages sent [0.4s avg]</div>
+          <div class="term-ok">✓ 0 bans detected</div>
+          <div class="term-warn">⚡ Rate: 312 msg/min</div>
+          <div class="term-line" style="margin-top:0.5rem;">
+            <span class="term-prompt">$</span>
+            <span class="term-cmd"><span class="cursor"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">312<span class="unit">/min</span></div>
+        <div class="stat-label">Tin nhắn tối đa</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">50<span class="unit">+</span></div>
+        <div class="stat-label">Luồng đồng thời</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">99<span class="unit">%</span></div>
+        <div class="stat-label">Uptime ổn định</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8<span class="unit">+</span></div>
+        <div class="stat-label">Nền tảng hỗ trợ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="section-label">// FEATURES</div>
+    <h2 class="section-title">Đầy đủ tính năng cần thiết</h2>
+    <p class="section-sub">Mọi thứ bạn cần để chạy chiến dịch spam hiệu quả, không rò rỉ IP, không bị khóa tài khoản.</p>
+
+    <div class="features-grid">
+      <div class="feat-card">
+        <span class="feat-icon">⚡</span>
+        <div class="feat-name">Đa luồng tốc độ cao</div>
+        <div class="feat-desc">Chạy tối đa 50+ luồng song song với kiểm soát tốc độ thông minh, tránh rate-limit tự động.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🔄</span>
+        <div class="feat-name">Xoay vòng Proxy</div>
+        <div class="feat-desc">Hỗ trợ HTTP, SOCKS4, SOCKS5. Tự động chuyển proxy khi bị block, nhập danh sách từ file.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🤖</span>
+        <div class="feat-name">Bypass Captcha</div>
+        <div class="feat-desc">Tích hợp 2captcha, anti-captcha, CapSolver. Giải captcha tự động không cần can thiệp thủ công.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">📋</span>
+        <div class="feat-name">Template linh hoạt</div>
+        <div class="feat-desc">Spin-syntax {option1|option2}, biến động {name}, {random}, delay ngẫu nhiên giữa các tin.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">👤</span>
+        <div class="feat-name">Quản lý tài khoản</div>
+        <div class="feat-desc">Nhập hàng loạt token/cookie, kiểm tra trạng thái, tự động thay thế tài khoản bị khóa.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">📊</span>
+        <div class="feat-name">Dashboard realtime</div>
+        <div class="feat-desc">Theo dõi tốc độ, tỷ lệ thành công, lỗi, proxy còn hoạt động qua giao diện terminal trực quan.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🧩</span>
+        <div class="feat-name">Webhook Notification</div>
+        <div class="feat-desc">Gửi báo cáo về Discord webhook khi hoàn thành hoặc gặp lỗi. Không cần ngồi chờ.</div>
+      </div>
+      <div class="feat-card">
+        <span class="feat-icon">🔧</span>
+        <div class="feat-name">Config JSON đơn giản</div>
+        <div class="feat-desc">Mọi cài đặt trong một file config.json duy nhất. Không GUI phức tạp, chạy được mọi nơi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="section-label">// QUICK START</div>
+    <h2 class="section-title">Chạy trong 4 bước</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-name">Tải về & cài đặt</div>
+        <div class="step-desc">Clone repo hoặc tải file zip. Cài dependencies với <code style="color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:0.8em;">pip install -r requirements.txt</code></div>
+      </div>
+      <div class="step">
+        <div class="step-name">Cấu hình config.json</div>
+        <div class="step-desc">Điền token, proxy list, template tin nhắn, chọn nền tảng mục tiêu và số luồng.</div>
+      </div>
+      <div class="step">
+        <div class="step-name">Chạy bot</div>
+        <div class="step-desc">Chạy <code style="color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:0.8em;">python zeno.py</code> và theo dõi dashboard realtime ngay trong terminal.</div>
+      </div>
+      <div class="step">
+        <div class="step-name">Nhận báo cáo</div>
+        <div class="step-desc">Bot gửi kết quả về webhook Discord của bạn khi xong. Log đầy đủ được lưu tự động.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section class="platforms" id="platforms">
+  <div class="wrap">
+    <div class="section-label">// PLATFORMS</div>
+    <h2 class="section-title">Hỗ trợ đa nền tảng</h2>
+    <p class="section-sub">Module riêng cho từng nền tảng, cập nhật liên tục theo API mới nhất.</p>
+    <div class="plat-grid">
+      <div class="plat-tag active">Discord</div>
+      <div class="plat-tag active">Telegram</div>
+      <div class="plat-tag">Instagram DM</div>
+      <div class="plat-tag">Twitter/X</div>
+      <div class="plat-tag">Reddit</div>
+      <div class="plat-tag">SMS (Twilio)</div>
+      <div class="plat-tag">Email (SMTP)</div>
+      <div class="plat-tag">Custom HTTP</div>
+    </div>
+  </div>
+</section>
+
+<!-- WARNING -->
+<div class="warning-bar">
+  <div class="wrap">
+    <div class="inner">
+      <span class="warn-icon">⚠</span>
+      <p class="warn-text">
+        <strong>Chỉ dùng cho mục đích hợp pháp.</strong> 
+        Công cụ này được phát triển cho mục đích nghiên cứu bảo mật, stress testing và automation cá nhân. 
+        Việc sử dụng để spam hoặc quấy rối người dùng khác vi phạm điều khoản dịch vụ của các nền tảng và có thể vi phạm pháp luật. Người dùng hoàn toàn chịu trách nhiệm về cách sử dụng.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section" id="download">
+  <div class="wrap">
+    <h2>Sẵn sàng chưa?</h2>
+    <p>Tải Zeno Bot về, cài trong 2 phút, chạy ngay. Miễn phí, mã nguồn mở.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-primary">⬇ Tải về GitHub</a>
+      <a href="#" class="btn-ghost">Đọc tài liệu</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="inner">
+      <div class="foot-logo">Zeno<span>Bot</span></div>
+      <p>© 2025 ZenoBot. For educational & research purposes.</p>
+      <nav>
+        <ul>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">Docs</a></li>
+          <li><a href="#">Discord</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
